@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CinemaFlow Pro - Video Automation Studio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a3e 50%, #0f1729 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .header {
+            border-bottom: 2px solid rgba(34, 211, 238, 0.3);
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.6);
+            padding: 24px 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #9333ea 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(90deg, #06d6f6 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-indicator {
+            color: rgba(165, 243, 252, 0.7);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .section-nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 48px;
+        }
+
+        .section-btn {
+            flex: 1;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .section-btn.active {
+            background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
+            color: white;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.5);
+            transform: scale(1.05);
+        }
+
+        .section-btn.inactive {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(34, 211, 238, 0.2);
+            color: rgba(156, 163, 175, 1);
+        }
+
+        .section-btn.inactive:hover {
+            border-color: #06b6d4;
+            color: #a5f3fc;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 100%);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            border-radius: 24px;
+            padding: 32px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(34, 211, 238, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #a5f3fc;
+        }
+
+        textarea {
+            width: 100%;
+            height: 256px;
+            background: rgba(107, 114, 128, 0.4);
+            border: 2px solid rgba(34, 211, 238, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            color: #e5e7eb;
+            resize: none;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        textarea::placeholder {
+            color: rgba(107, 114, 128, 0.6);
+        }
+
+        textarea:focus {
+            outline: none;
+            ring: 2px solid #06b6d4;
+            border-color: #06b6d4;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: rgba(165, 243, 252, 0.7);
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
+            color: white;
+            margin-top: 16px;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            color: white;
+            margin-top: 16px;
+        }
+
+        .btn-success:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(75, 85, 99, 0.5);
+            color: white;
+            border: 2px solid rgba(34, 211, 238, 0.2);
+        }
+
+        .btn-secondary:hover {
+            border-color: #06b6d4;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 2px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #f87171;
+        }
+
+        .btn-lg {
+            padding: 32px 24px;
+            font-size: 18px;
+            margin-top: 24px;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(34, 211, 238, 0.2);
+            border-radius: 12px;
+            color: #9ca3af;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-btn.active {
+            border-color: #06b6d4;
+            background: rgba(6, 182, 212, 0.2);
+            color: #a5f3fc;
+        }
+
+        .option-btn:hover {
+            border-color: #06b6d4;
+        }
+
+        .uploaded-item {
+            background: rgba(6, 182, 212, 0.1);
+            border: 2px solid rgba(6, 182, 212, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .uploaded-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .uploaded-info {
+            flex: 1;
+        }
+
+        .uploaded-name {
+            color: #a5f3fc;
+            font-weight: 600;
+            font-size: 12px;
+            word-break: break-word;
+        }
+
+        .uploaded-status {
+            color: rgba(165, 243, 252, 0.6);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .clips-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .clip-card {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 100%);
+            border: 2px solid rgba(34, 211, 238, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 100px 1fr 100px;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .clip-preview {
+            width: 100px;
+            height: 80px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .clip-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .clip-name {
+            color: #a5f3fc;
+            font-weight: 600;
+            font-size: 14px;
+            word-break: break-word;
+        }
+
+        .clip-label {
+            color: rgba(165, 243, 252, 0.7);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .clip-caption-input {
+            background: rgba(107, 114, 128, 0.4);
+            border: 2px solid rgba(34, 211, 238, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #e5e7eb;
+            font-size: 12px;
+            width: 100%;
+        }
+
+        .clip-caption-input:focus {
+            outline: none;
+            border-color: #06b6d4;
+        }
+
+        .clip-caption-styles {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .clip-style-btn {
+            padding: 6px 8px;
+            background: rgba(34, 211, 238, 0.2);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: 6px;
+            color: #06b6d4;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 10px;
+            transition: all 0.2s;
+        }
+
+        .clip-style-btn.active {
+            background: rgba(34, 211, 238, 0.4);
+            border-color: #06b6d4;
+        }
+
+        .clip-style-btn:hover {
+            background: rgba(34, 211, 238, 0.3);
+            border-color: #06b6d4;
+        }
+
+        .clip-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .clip-btn {
+            padding: 8px 12px;
+            background: rgba(34, 211, 238, 0.2);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: 6px;
+            color: #06b6d4;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .clip-btn:hover {
+            background: rgba(34, 211, 238, 0.3);
+            border-color: #06b6d4;
+        }
+
+        .clip-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .clip-btn.danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        .clip-btn.danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #1f2937;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .empty-state {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px dashed rgba(34, 211, 238, 0.2);
+            border-radius: 16px;
+            padding: 48px 24px;
+            text-align: center;
+            color: rgba(156, 163, 175, 1);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+            margin-top: 0;
+        }
+
+        .summary {
+            background: linear-gradient(90deg, rgba(6, 182, 212, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .summary-text {
+            color: #a5f3fc;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(34, 211, 238, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: rgba(156, 163, 175, 1);
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: #a5f3fc;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .single-col {
+            grid-template-columns: 1fr;
+        }
+
+        @media (max-width: 768px) {
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .option-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .clip-card {
+                grid-template-columns: 1fr;
+            }
+
+            .section-nav {
+                flex-direction: column;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .clips-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 32px;
+            margin-bottom: 16px;
+        }
+
+        .clips-count {
+            background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-title">
+                    <div class="logo">🎬</div>
+                    <div>
+                        <h1>CinemaFlow Pro</h1>
+                        <p style="color: rgba(165, 243, 252, 0.6); font-size: 12px; margin-top: 4px;">Professional Video Automation Studio</p>
+                    </div>
+                </div>
+                <div class="section-indicator">Section <span id="currentSection">1</span> of 3</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container" style="padding-top: 32px; padding-bottom: 64px;">
+        <!-- Section Navigation -->
+        <div class="section-nav">
+            <button class="section-btn active" data-section="1">🎬 Script & Voice</button>
+            <button class="section-btn inactive" data-section="2">🎞️ Clips & Scenes</button>
+            <button class="section-btn inactive" data-section="3">⚙️ Generate & Export</button>
+        </div>
+
+        <!-- SECTION 1 -->
+        <div id="section1" class="section active">
+            <div class="section-grid">
+                <!-- Script Input -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🎬</div>
+                        <h2 class="card-title">Enter Your Script</h2>
+                    </div>
+                    <textarea id="scriptInput" placeholder="Paste your YouTube video script here... Every word will sync with your video clips and voice-over."></textarea>
+                    <div class="stats">
+                        <span>Words: <b id="wordCount">0</b></span>
+                        <span>Duration: <b id="duration">0.0s</b></span>
+                    </div>
+                </div>
+
+                <!-- Voice Upload -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🎤</div>
+                        <h2 class="card-title">Upload Voice-Over</h2>
+                    </div>
+                    <div id="voiceEmpty">
+                        <button class="btn btn-primary" onclick="document.getElementById('voiceFile').click()">
+                            📤 Upload MP3 or WAV
+                        </button>
+                        <input type="file" id="voiceFile" accept="audio/*" style="display: none;">
+                        <p style="font-size: 12px; color: rgba(165, 243, 252, 0.6); margin-top: 12px; text-align: center;">Support: MP3, WAV, OGG</p>
+                    </div>
+                    <div id="voiceUploaded" class="hidden">
+                        <div class="uploaded-item">
+                            <div class="uploaded-icon">🔊</div>
+                            <div class="uploaded-info">
+                                <div class="uploaded-name" id="voiceName">voice.mp3</div>
+                                <div class="uploaded-status">✓ Voice uploaded</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" style="margin-top: 12px;">▶ Play Preview</button>
+                        <button class="btn btn-danger" style="margin-top: 8px;" onclick="removeVoice()">🗑️ Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transitions & Filters -->
+            <div class="section-grid">
+                <!-- Transitions -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">✨</div>
+                        <h2 class="card-title">Select Transition</h2>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <button class="option-btn active" onclick="selectTransition(this, 'fade')">✨ Fade</button>
+                        <button class="option-btn" onclick="selectTransition(this, 'blackFade')">⚫ Black Fade</button>
+                        <button class="option-btn" onclick="selectTransition(this, 'slide')">→ Slide</button>
+                        <button class="option-btn" onclick="selectTransition(this, 'zoom')">🔍 Zoom</button>
+                        <button class="option-btn" onclick="selectTransition(this, 'blur')">◯ Blur</button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🎨</div>
+                        <h2 class="card-title">Choose Filter</h2>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <button class="option-btn active" onclick="selectFilter(this, 'none')">None</button>
+                        <button class="option-btn" onclick="selectFilter(this, 'brightness')">Brightness</button>
+                        <button class="option-btn" onclick="selectFilter(this, 'contrast')">Contrast</button>
+                        <button class="option-btn" onclick="selectFilter(this, 'saturate')">Saturate</button>
+                        <button class="option-btn" onclick="selectFilter(this, 'grayscale')">Grayscale</button>
+                        <button class="option-btn" onclick="selectFilter(this, 'sepia')">Sepia</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="summary">
+                <div class="summary-text">
+                    ✓ <b id="summary1">0 words</b> • 
+                    <b id="voiceStatus">❌ No voice</b> • 
+                    <b id="summaryTransition">Fade</b> • 
+                    <b id="summaryFilter">No filter</b>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="nextSection(2)" style="flex: 1;">Next: Add Clips →</button>
+            </div>
+        </div>
+
+        <!-- SECTION 2 -->
+        <div id="section2" class="section">
+            <!-- Upload Clips Section -->
+            <div class="card single-col">
+                <div class="card-header">
+                    <div class="card-icon">📹</div>
+                    <h2 class="card-title">Upload Video Clips</h2>
+                </div>
+                <p style="color: rgba(165, 243, 252, 0.7); font-size: 13px; margin-bottom: 16px;">
+                    📌 Click the button below and select multiple video files from your computer at once. All clips will be added to your project.
+                </p>
+                <button class="btn btn-primary btn-lg" onclick="document.getElementById('clipsFile').click()">
+                    📤 Select Multiple Clips (Click Here)
+                </button>
+                <input type="file" id="clipsFile" multiple accept="video/*" style="display: none;">
+                <p style="font-size: 12px; color: rgba(165, 243, 252, 0.6); margin-top: 16px; text-align: center;">Support: MP4, WebM, MOV, AVI - Select as many files as you want in one click</p>
+            </div>
+
+            <!-- Clips List -->
+            <div id="clipsContainer" class="clips-grid"></div>
+
+            <!-- Empty State -->
+            <div id="emptyClips" class="empty-state">
+                <div class="empty-icon">🎬</div>
+                <p style="font-size: 16px; font-weight: 600;">No clips added yet</p>
+                <p style="font-size: 13px; margin-top: 8px;">Click "Select Multiple Clips" button above to add your video files</p>
+            </div>
+
+            <!-- Navigation -->
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="nextSection(1)" style="flex: 1; margin-top: 32px;">← Back</button>
+                <button class="btn btn-success" onclick="nextSection(3)" style="flex: 1; margin-top: 32px;">Next: Generate →</button>
+            </div>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div id="section3" class="section">
+            <div class="card single-col">
+                <div class="card-header">
+                    <div class="card-icon">⚙️</div>
+                    <h2 class="card-title">Output Format</h2>
+                </div>
+                <div class="option-grid">
+                    <button class="option-btn active" onclick="selectFormat(this, '16:9')">📺 YouTube (16:9)</button>
+                    <button class="option-btn" onclick="selectFormat(this, '9:16')">📱 Shorts (9:16)</button>
+                </div>
+            </div>
+
+            <button class="btn btn-success btn-lg" onclick="generateVideo()">
+                ⚡ Generate Video
+            </button>
+
+            <!-- Generation Progress -->
+            <div id="progressContainer" class="hidden">
+                <div class="card single-col" style="margin-top: 24px;">
+                    <p style="color: #a5f3fc; font-weight: 600; margin-bottom: 12px;">🔄 Generating your video...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p style="color: #a5f3fc; text-align: right; font-weight: 600;"><span id="progressPercent">0</span>%</p>
+                </div>
+            </div>
+
+            <!-- Generated Video -->
+            <div id="generatedContainer" class="hidden">
+                <div class="card single-col" style="margin-top: 24px; border-color: rgba(16, 185, 129, 0.3);">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">✓</div>
+                        <h2 class="card-title" style="color: #6ee7b7;">✅ Video Generated Successfully!</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-label">Clips Used</div>
+                            <div class="stat-value" id="statsClips">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Format</div>
+                            <div class="stat-value" id="statsFormat">16:9</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Transition</div>
+                            <div class="stat-value" id="statsTransition" style="text-transform: capitalize;">Fade</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Filter</div>
+                            <div class="stat-value" id="statsFilter" style="text-transform: capitalize;">None</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-success btn-lg" onclick="exportVideo()">
+                    📥 Export Video
+                </button>
+            </div>
+
+            <!-- Navigation -->
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="nextSection(2)" style="flex: 1; margin-top: 32px;">← Back</button>
+                <button class="btn btn-danger" onclick="resetProject()" style="flex: 1; margin-top: 32px;">🔄 New Project</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            section: 1,
+            script: '',
+            voiceFile: null,
+            voiceName: '',
+            transition: 'fade',
+            filter: 'none',
+            clips: [],
+            format: '16:9',
+            isGenerating: false
+        };
+
+        // Update word count
+        document.getElementById('scriptInput').addEventListener('input', (e) => {
+            state.script = e.target.value;
+            const words = state.script.split(/\s+/).filter(w => w).length;
+            document.getElementById('wordCount').textContent = words;
+            document.getElementById('duration').textContent = (words / 2.5).toFixed(1) + 's';
+            document.getElementById('summary1').textContent = words + ' words';
+        });
+
+        // Voice file upload
+        document.getElementById('voiceFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                state.voiceFile = file;
+                state.voiceName = file.name;
+                document.getElementById('voiceEmpty').classList.add('hidden');
+                document.getElementById('voiceUploaded').classList.remove('hidden');
+                document.getElementById('voiceName').textContent = file.name;
+                document.getElementById('voiceStatus').textContent = '✓ Voice ready';
+            }
+        });
+
+        function removeVoice() {
+            state.voiceFile = null;
+            state.voiceName = '';
+            document.getElementById('voiceEmpty').classList.remove('hidden');
+            document.getElementById('voiceUploaded').classList.add('hidden');
+            document.getElementById('voiceStatus').textContent = '❌ No voice';
+        }
+
+        // Clip upload - MULTIPLE FILES AT ONCE
+        document.getElementById('clipsFile').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files || []);
+            files.forEach(file => {
+                const clip = {
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    caption: `Scene ${state.clips.length + 1}`,
+                    style: 'modern'
+                };
+                state.clips.push(clip);
+            });
+            renderClips();
+        });
+
+        function renderClips() {
+            const container = document.getElementById('clipsContainer');
+            const empty = document.getElementById('emptyClips');
+
+            if (state.clips.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            
+            // Add header
+            let html = '<div class="clips-header"><span style="font-size: 20px;">📹</span><h3 style="color: #a5f3fc; font-weight: 700; font-size: 18px;">Your Clips <span class="clips-count">(' + state.clips.length + ')</span></h3></div>';
+            
+            html += state.clips.map((clip, idx) => `
+                <div class="clip-card">
+                    <div class="clip-preview">🎬</div>
+                    <div class="clip-info">
+                        <div class="clip-name">${clip.name}</div>
+                        <div style="margin-top: 8px;">
+                            <div class="clip-label">Caption Text</div>
+                            <input type="text" class="clip-caption-input" value="${clip.caption}" onchange="updateClipCaption(${clip.id}, this.value)" placeholder="Enter caption...">
+                            <div class="clip-label" style="margin-top: 8px;">Caption Style</div>
+                            <div class="clip-caption-styles">
+                                <button class="clip-style-btn ${clip.style === 'modern' ? 'active' : ''}" onclick="updateClipStyle(${clip.id}, 'modern')">Modern</button>
+                                <button class="clip-style-btn ${clip.style === 'elegant' ? 'active' : ''}" onclick="updateClipStyle(${clip.id}, 'elegant')">Elegant</button>
+                                <button class="clip-style-btn ${clip.style === 'neon' ? 'active' : ''}" onclick="updateClipStyle(${clip.id}, 'neon')">Neon</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clip-controls">
+                        <button class="clip-btn" onclick="moveClip(${idx}, 'up')" ${idx === 0 ? 'disabled' : ''}>↑ Up</button>
+                        <button class="clip-btn" onclick="moveClip(${idx}, 'down')" ${idx === state.clips.length - 1 ? 'disabled' : ''}>↓ Down</button>
+                        <button class="clip-btn danger" onclick="removeClip(${clip.id})">🗑️ Remove</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = html;
+        }
+
+        function updateClipCaption(id, text) {
+            const clip = state.clips.find(c => c.id === id);
+            if (clip) clip.caption = text;
+        }
+
+        function updateClipStyle(id, style) {
+            const clip = state.clips.find(c => c.id === id);
+            if (clip) {
+                clip.style = style;
+                renderClips();
+            }
+        }
+
+        function moveClip(idx, direction) {
+            if (direction === 'up' && idx > 0) {
+                [state.clips[idx], state.clips[idx - 1]] = [state.clips[idx - 1], state.clips[idx]];
+            } else if (direction === 'down' && idx < state.clips.length - 1) {
+                [state.clips[idx], state.clips[idx + 1]] = [state.clips[idx + 1], state.clips[idx]];
+            }
+            renderClips();
+        }
+
+        function removeClip(id) {
+            state.clips = state.clips.filter(c => c.id !== id);
+            renderClips();
+        }
+
+        function selectTransition(btn, value) {
+            document.querySelectorAll('[onclick*="selectTransition"]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.transition = value;
+            document.getElementById('summaryTransition').textContent = value;
+        }
+
+        function selectFilter(btn, value) {
+            document.querySelectorAll('[onclick*="selectFilter"]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.filter = value;
+            document.getElementById('summaryFilter').textContent = value;
+        }
+
+        function selectFormat(btn, value) {
+            document.querySelectorAll('[onclick*="selectFormat"]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.format = value;
+        }
+
+        function nextSection(num) {
+            if (num === 2 && (!state.script.trim() || !state.voiceFile)) {
+                alert('❌ Please complete Section 1 first!\n\n✓ Enter script\n✓ Upload voice-over');
+                return;
+            }
+            if (num === 3 && state.clips.length === 0) {
+                alert('❌ Please add at least one clip!\n\nClick "Select Multiple Clips" to add your videos.');
+                return;
+            }
+            state.section = num;
+            document.getElementById('currentSection').textContent = num;
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('section' + num).classList.add('active');
+            document.querySelectorAll('.section-btn').forEach(b => {
+                b.classList.remove('active', 'inactive');
+                if (parseInt(b.getAttribute('data-section')) === num) {
+                    b.classList.add('active');
+                } else {
+                    b.classList.add('inactive');
+                }
+            });
+            window.scrollTo(0, 0);
+        }
+
+        document.querySelectorAll('.section-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const num = parseInt(btn.getAttribute('data-section'));
+                nextSection(num);
+            });
+        });
+
+        async function generateVideo() {
+            if (!state.script.trim()) {
+                alert('❌ Please enter a script');
+                return;
+            }
+            if (!state.voiceFile) {
+                alert('❌ Please upload voice-over');
+                return;
+            }
+            if (state.clips.length === 0) {
+                alert('❌ Please add clips');
+                return;
+            }
+
+            state.isGenerating = true;
+            document.getElementById('progressContainer').classList.remove('hidden');
+
+            for (let i = 0; i <= 100; i++) {
+                await new Promise(resolve => setTimeout(resolve, 30));
+                document.getElementById('progressFill').style.width = i + '%';
+                document.getElementById('progressPercent').textContent = i;
+            }
+
+            state.isGenerating = false;
+            document.getElementById('progressContainer').classList.add('hidden');
+            document.getElementById('generatedContainer').classList.remove('hidden');
+            document.getElementById('statsClips').textContent = state.clips.length;
+            document.getElementById('statsFormat').textContent = state.format;
+            document.getElementById('statsTransition').textContent = state.transition;
+            document.getElementById('statsFilter').textContent = state.filter;
+        }
+
+        function exportVideo() {
+            alert(`✅ Video exported successfully!\n\n📺 Format: ${state.format}\n🎬 Clips: ${state.clips.length}\n✨ Transition: ${state.transition}\n🎨 Filter: ${state.filter}`);
+        }
+
+        function resetProject() {
+            if (confirm('🔄 Start a new project? This will reset everything.')) {
+                state = {
+                    section: 1,
+                    script: '',
+                    voiceFile: null,
+                    voiceName: '',
+                    transition: 'fade',
+                    filter: 'none',
+                    clips: [],
+                    format: '16:9',
+                    isGenerating: false
+                };
+                document.getElementById('scriptInput').value = '';
+                document.getElementById('wordCount').textContent = '0';
+                document.getElementById('duration').textContent = '0.0s';
+                removeVoice();
+                renderClips();
+                nextSection(1);
+            }
+        }
+    </script>
+</body>
+</html>
